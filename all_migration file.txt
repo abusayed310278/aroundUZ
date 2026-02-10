@@ -1,0 +1,3026 @@
+
+==================== 0001_01_01_000000_create_users_table.php ====================
+<?php
+
+use Illuminate\Database\Migrations\Migration;
+use Illuminate\Database\Schema\Blueprint;
+use Illuminate\Support\Facades\Schema;
+
+return new class extends Migration
+{
+    /**
+     * Run the migrations.
+     */
+    public function up(): void
+    {
+        Schema::create('users', function (Blueprint $table) {
+            $table->id();
+            $table->string('name');
+            $table->string('email')->unique();
+            $table->timestamp('email_verified_at')->nullable();
+            $table->string('password');
+            $table->string('phone')->nullable();
+            $table->string('avatar')->nullable();
+            $table->enum('role', ['user', 'guide', 'agency', 'admin'])->default('user');
+            $table->enum('status', ['active', 'inactive', 'suspended'])->default('active');
+            $table->rememberToken();
+            $table->timestamps();
+        });
+
+        Schema::create('password_reset_tokens', function (Blueprint $table) {
+            $table->string('email')->primary();
+            $table->string('token');
+            $table->timestamp('created_at')->nullable();
+        });
+
+        Schema::create('sessions', function (Blueprint $table) {
+            $table->string('id')->primary();
+            $table->foreignId('user_id')->nullable()->index();
+            $table->string('ip_address', 45)->nullable();
+            $table->text('user_agent')->nullable();
+            $table->longText('payload');
+            $table->integer('last_activity')->index();
+        });
+    }
+
+    /**
+     * Reverse the migrations.
+     */
+    public function down(): void
+    {
+        Schema::dropIfExists('users');
+        Schema::dropIfExists('password_reset_tokens');
+        Schema::dropIfExists('sessions');
+    }
+};
+
+
+==================== 0001_01_01_000001_create_cache_table.php ====================
+<?php
+
+use Illuminate\Database\Migrations\Migration;
+use Illuminate\Database\Schema\Blueprint;
+use Illuminate\Support\Facades\Schema;
+
+return new class extends Migration
+{
+    /**
+     * Run the migrations.
+     */
+    public function up(): void
+    {
+        Schema::create('cache', function (Blueprint $table) {
+            $table->string('key')->primary();
+            $table->mediumText('value');
+            $table->integer('expiration');
+        });
+
+        Schema::create('cache_locks', function (Blueprint $table) {
+            $table->string('key')->primary();
+            $table->string('owner');
+            $table->integer('expiration');
+        });
+    }
+
+    /**
+     * Reverse the migrations.
+     */
+    public function down(): void
+    {
+        Schema::dropIfExists('cache');
+        Schema::dropIfExists('cache_locks');
+    }
+};
+
+
+==================== 0001_01_01_000002_create_jobs_table.php ====================
+<?php
+
+use Illuminate\Database\Migrations\Migration;
+use Illuminate\Database\Schema\Blueprint;
+use Illuminate\Support\Facades\Schema;
+
+return new class extends Migration
+{
+    /**
+     * Run the migrations.
+     */
+    public function up(): void
+    {
+        Schema::create('jobs', function (Blueprint $table) {
+            $table->id();
+            $table->string('queue')->index();
+            $table->longText('payload');
+            $table->unsignedTinyInteger('attempts');
+            $table->unsignedInteger('reserved_at')->nullable();
+            $table->unsignedInteger('available_at');
+            $table->unsignedInteger('created_at');
+        });
+
+        Schema::create('job_batches', function (Blueprint $table) {
+            $table->string('id')->primary();
+            $table->string('name');
+            $table->integer('total_jobs');
+            $table->integer('pending_jobs');
+            $table->integer('failed_jobs');
+            $table->longText('failed_job_ids');
+            $table->mediumText('options')->nullable();
+            $table->integer('cancelled_at')->nullable();
+            $table->integer('created_at');
+            $table->integer('finished_at')->nullable();
+        });
+
+        Schema::create('failed_jobs', function (Blueprint $table) {
+            $table->id();
+            $table->string('uuid')->unique();
+            $table->text('connection');
+            $table->text('queue');
+            $table->longText('payload');
+            $table->longText('exception');
+            $table->timestamp('failed_at')->useCurrent();
+        });
+    }
+
+    /**
+     * Reverse the migrations.
+     */
+    public function down(): void
+    {
+        Schema::dropIfExists('jobs');
+        Schema::dropIfExists('job_batches');
+        Schema::dropIfExists('failed_jobs');
+    }
+};
+
+
+==================== 2025_11_20_055933_create_site_settings_table.php ====================
+<?php
+
+use Illuminate\Database\Migrations\Migration;
+use Illuminate\Database\Schema\Blueprint;
+use Illuminate\Support\Facades\Schema;
+
+return new class extends Migration
+{
+    public function up(): void
+    {
+        Schema::create('site_settings', function (Blueprint $table) {
+            $table->id();
+            $table->string('key')->unique();
+            $table->text('value')->nullable();
+            $table->timestamps();
+        });
+    }
+
+    public function down(): void
+    {
+        Schema::dropIfExists('site_settings');
+    }
+};
+
+==================== 2025_11_20_061327_create_currencies_table.php ====================
+<?php
+
+use Illuminate\Database\Migrations\Migration;
+use Illuminate\Database\Schema\Blueprint;
+use Illuminate\Support\Facades\Schema;
+
+return new class extends Migration
+{
+    public function up(): void
+    {
+        Schema::create('currencies', function (Blueprint $table) {
+            $table->id();
+            $table->string('name');
+            $table->string('code', 3)->unique();
+            $table->string('symbol');
+            $table->decimal('exchange_rate', 10, 4)->default(1);
+            $table->boolean('is_active')->default(true);
+            $table->timestamps();
+        });
+    }
+
+    public function down(): void
+    {
+        Schema::dropIfExists('currencies');
+    }
+};
+
+==================== 2025_11_20_061333_create_countries_table.php ====================
+<?php
+
+use Illuminate\Database\Migrations\Migration;
+use Illuminate\Database\Schema\Blueprint;
+use Illuminate\Support\Facades\Schema;
+
+return new class extends Migration
+{
+    public function up(): void
+    {
+        Schema::create('countries', function (Blueprint $table) {
+            $table->id();
+            $table->string('name');
+            $table->string('code', 2)->unique();
+            $table->string('flag')->nullable();
+            $table->boolean('is_active')->default(true);
+            $table->timestamps();
+        });
+    }
+
+    public function down(): void
+    {
+        Schema::dropIfExists('countries');
+    }
+};
+
+==================== 2025_11_20_061339_create_regions_table.php ====================
+<?php
+
+use Illuminate\Database\Migrations\Migration;
+use Illuminate\Database\Schema\Blueprint;
+use Illuminate\Support\Facades\Schema;
+
+return new class extends Migration
+{
+    public function up(): void
+    {
+        Schema::create('regions', function (Blueprint $table) {
+            $table->id();
+            $table->foreignId('country_id')->constrained()->onDelete('cascade');
+            $table->string('name');
+            $table->string('code')->nullable();
+            $table->boolean('is_active')->default(true);
+            $table->timestamps();
+        });
+    }
+
+    public function down(): void
+    {
+        Schema::dropIfExists('regions');
+    }
+};
+
+==================== 2025_11_20_061344_create_cities_table.php ====================
+<?php
+
+use Illuminate\Database\Migrations\Migration;
+use Illuminate\Database\Schema\Blueprint;
+use Illuminate\Support\Facades\Schema;
+
+return new class extends Migration
+{
+    public function up(): void
+    {
+        Schema::create('cities', function (Blueprint $table) {
+            $table->id();
+            $table->foreignId('region_id')->constrained()->onDelete('cascade');
+            $table->foreignId('country_id')->constrained()->onDelete('cascade');
+            $table->string('name');
+            $table->string('code')->nullable();
+            $table->boolean('is_active')->default(true);
+            $table->timestamps();
+        });
+    }
+
+    public function down(): void
+    {
+        Schema::dropIfExists('cities');
+    }
+};
+
+==================== 2025_11_20_061351_create_languages_table.php ====================
+<?php
+
+use Illuminate\Database\Migrations\Migration;
+use Illuminate\Database\Schema\Blueprint;
+use Illuminate\Support\Facades\Schema;
+
+return new class extends Migration
+{
+    public function up(): void
+    {
+        Schema::create('languages', function (Blueprint $table) {
+            $table->id();
+            $table->string('name');
+            $table->string('code', 2)->unique();
+            $table->boolean('is_active')->default(true);
+            $table->timestamps();
+        });
+    }
+
+    public function down(): void
+    {
+        Schema::dropIfExists('languages');
+    }
+};
+
+==================== 2025_11_20_061402_create_specializations_table.php ====================
+<?php
+
+use Illuminate\Database\Migrations\Migration;
+use Illuminate\Database\Schema\Blueprint;
+use Illuminate\Support\Facades\Schema;
+
+return new class extends Migration
+{
+    public function up(): void
+    {
+        Schema::create('specializations', function (Blueprint $table) {
+            $table->id();
+            $table->string('name');
+            $table->string('slug')->unique();
+            $table->text('description')->nullable();
+            $table->string('icon')->nullable();
+            $table->boolean('is_active')->default(true);
+            $table->timestamps();
+        });
+    }
+
+    public function down(): void
+    {
+        Schema::dropIfExists('specializations');
+    }
+};
+
+==================== 2025_11_20_061409_create_social_types_table.php ====================
+<?php
+
+use Illuminate\Database\Migrations\Migration;
+use Illuminate\Database\Schema\Blueprint;
+use Illuminate\Support\Facades\Schema;
+
+return new class extends Migration
+{
+    public function up(): void
+    {
+        Schema::create('social_types', function (Blueprint $table) {
+            $table->id();
+            $table->string('name');
+            $table->string('slug')->unique();
+            $table->string('icon')->nullable();
+            $table->string('base_url')->nullable();
+            $table->boolean('is_active')->default(true);
+            $table->timestamps();
+        });
+    }
+
+    public function down(): void
+    {
+        Schema::dropIfExists('social_types');
+    }
+};
+
+==================== 2025_11_20_061453_create_achievements_table.php ====================
+<?php
+
+use Illuminate\Database\Migrations\Migration;
+use Illuminate\Database\Schema\Blueprint;
+use Illuminate\Support\Facades\Schema;
+
+return new class extends Migration
+{
+    public function up(): void
+    {
+        Schema::create('achievements', function (Blueprint $table) {
+            $table->id();
+            $table->string('name');
+            $table->string('slug')->unique();
+            $table->text('description')->nullable();
+            $table->string('badge_icon')->nullable();
+            $table->enum('type', ['tours_completed', 'rating_milestone', 'certification_earned', 'training_completed'])->nullable();
+            $table->integer('requirement_value')->nullable();
+            $table->boolean('is_active')->default(true);
+            $table->timestamps();
+        });
+    }
+
+    public function down(): void
+    {
+        Schema::dropIfExists('achievements');
+    }
+};
+
+==================== 2025_11_20_061510_create_guides_table.php ====================
+<?php
+
+use Illuminate\Database\Migrations\Migration;
+use Illuminate\Database\Schema\Blueprint;
+use Illuminate\Support\Facades\Schema;
+
+return new class extends Migration
+{
+    public function up(): void
+    {
+        Schema::create('guides', function (Blueprint $table) {
+            $table->id();
+            $table->foreignId('user_id')->constrained()->onDelete('cascade');
+            $table->foreignId('country_id')->nullable()->constrained()->onDelete('set null');
+            $table->foreignId('region_id')->nullable()->constrained()->onDelete('set null');
+            $table->foreignId('city_id')->nullable()->constrained()->onDelete('set null');
+            $table->string('title')->nullable();
+            $table->string('tagline')->nullable();
+            $table->string('location')->nullable();
+            $table->text('address')->nullable();
+            $table->decimal('rating', 3, 2)->default(0);
+            $table->integer('reviews_count')->default(0);
+            $table->integer('tours_completed')->default(0);
+            $table->integer('experience_years')->default(0);
+            $table->decimal('hourly_rate', 10, 2)->nullable();
+            $table->decimal('daily_rate', 10, 2)->nullable();
+            $table->text('description')->nullable();
+            $table->string('license_number')->nullable();
+            $table->boolean('verified')->default(false);
+            $table->boolean('available')->default(true);
+            $table->enum('status', ['online', 'busy', 'offline'])->default('offline');
+            $table->string('cover_image')->nullable();
+            $table->timestamps();
+        });
+    }
+
+    public function down(): void
+    {
+        Schema::dropIfExists('guides');
+    }
+};
+
+==================== 2025_11_20_061515_create_guide_languages_table.php ====================
+<?php
+
+use Illuminate\Database\Migrations\Migration;
+use Illuminate\Database\Schema\Blueprint;
+use Illuminate\Support\Facades\Schema;
+
+return new class extends Migration
+{
+    public function up(): void
+    {
+        Schema::create('guide_languages', function (Blueprint $table) {
+            $table->id();
+            $table->foreignId('guide_id')->constrained()->onDelete('cascade');
+            $table->foreignId('language_id')->constrained()->onDelete('cascade');
+            $table->timestamps();
+        });
+    }
+
+    public function down(): void
+    {
+        Schema::dropIfExists('guide_languages');
+    }
+};
+
+==================== 2025_11_20_061521_create_guide_specializations_table.php ====================
+<?php
+
+use Illuminate\Database\Migrations\Migration;
+use Illuminate\Database\Schema\Blueprint;
+use Illuminate\Support\Facades\Schema;
+
+return new class extends Migration
+{
+    public function up(): void
+    {
+        Schema::create('guide_specializations', function (Blueprint $table) {
+            $table->id();
+            $table->foreignId('guide_id')->constrained()->onDelete('cascade');
+            $table->foreignId('specialization_id')->constrained()->onDelete('cascade');
+            $table->timestamps();
+        });
+    }
+
+    public function down(): void
+    {
+        Schema::dropIfExists('guide_specializations');
+    }
+};
+
+==================== 2025_11_20_061527_create_guide_certifications_table.php ====================
+<?php
+
+use Illuminate\Database\Migrations\Migration;
+use Illuminate\Database\Schema\Blueprint;
+use Illuminate\Support\Facades\Schema;
+
+return new class extends Migration
+{
+    public function up(): void
+    {
+        Schema::create('guide_certifications', function (Blueprint $table) {
+            $table->id();
+            $table->foreignId('guide_id')->constrained()->onDelete('cascade');
+            $table->string('certification_name');
+            $table->date('certification_date')->nullable();
+            $table->date('expiry_date')->nullable();
+            $table->string('file')->nullable();
+            $table->enum('status', ['pending', 'approved', 'rejected'])->default('pending');
+            $table->timestamps();
+        });
+    }
+
+    public function down(): void
+    {
+        Schema::dropIfExists('guide_certifications');
+    }
+};
+
+==================== 2025_11_20_061533_create_guide_social_accounts_table.php ====================
+<?php
+
+use Illuminate\Database\Migrations\Migration;
+use Illuminate\Database\Schema\Blueprint;
+use Illuminate\Support\Facades\Schema;
+
+return new class extends Migration
+{
+    public function up(): void
+    {
+        Schema::create('guide_social_accounts', function (Blueprint $table) {
+            $table->id();
+            $table->foreignId('guide_id')->constrained()->onDelete('cascade');
+            $table->foreignId('social_type_id')->constrained()->onDelete('cascade');
+            $table->string('url');
+            $table->integer('order_no')->default(0);
+            $table->timestamps();
+        });
+    }
+
+    public function down(): void
+    {
+        Schema::dropIfExists('guide_social_accounts');
+    }
+};
+
+==================== 2025_11_20_061538_create_agencies_table.php ====================
+<?php
+
+use Illuminate\Database\Migrations\Migration;
+use Illuminate\Database\Schema\Blueprint;
+use Illuminate\Support\Facades\Schema;
+
+return new class extends Migration
+{
+    public function up(): void
+    {
+        Schema::create('agencies', function (Blueprint $table) {
+            $table->id();
+            $table->foreignId('user_id')->constrained()->onDelete('cascade');
+            $table->foreignId('country_id')->nullable()->constrained()->onDelete('set null');
+            $table->foreignId('region_id')->nullable()->constrained()->onDelete('set null');
+            $table->foreignId('city_id')->nullable()->constrained()->onDelete('set null');
+            $table->string('name');
+            $table->string('tagline')->nullable();
+            $table->string('type')->nullable();
+            $table->year('established')->nullable();
+            $table->string('location')->nullable();
+            $table->text('address')->nullable();
+            $table->decimal('rating', 3, 2)->default(0);
+            $table->integer('reviews_count')->default(0);
+            $table->integer('tours_completed')->default(0);
+            $table->string('phone')->nullable();
+            $table->string('email')->nullable();
+            $table->string('website')->nullable();
+            $table->text('description')->nullable();
+            $table->string('license_number')->nullable();
+            $table->boolean('verified')->default(false);
+            $table->enum('status', ['online', 'busy', 'offline'])->default('offline');
+            $table->string('logo')->nullable();
+            $table->string('cover_image')->nullable();
+            $table->timestamps();
+        });
+    }
+
+    public function down(): void
+    {
+        Schema::dropIfExists('agencies');
+    }
+};
+
+==================== 2025_11_20_061547_create_agency_languages_table.php ====================
+<?php
+
+use Illuminate\Database\Migrations\Migration;
+use Illuminate\Database\Schema\Blueprint;
+use Illuminate\Support\Facades\Schema;
+
+return new class extends Migration
+{
+    public function up(): void
+    {
+        Schema::create('agency_languages', function (Blueprint $table) {
+            $table->id();
+            $table->foreignId('agency_id')->constrained()->onDelete('cascade');
+            $table->foreignId('language_id')->constrained()->onDelete('cascade');
+            $table->timestamps();
+        });
+    }
+
+    public function down(): void
+    {
+        Schema::dropIfExists('agency_languages');
+    }
+};
+
+==================== 2025_11_20_061555_create_agency_specializations_table.php ====================
+<?php
+
+use Illuminate\Database\Migrations\Migration;
+use Illuminate\Database\Schema\Blueprint;
+use Illuminate\Support\Facades\Schema;
+
+return new class extends Migration
+{
+    public function up(): void
+    {
+        Schema::create('agency_specializations', function (Blueprint $table) {
+            $table->id();
+            $table->foreignId('agency_id')->constrained()->onDelete('cascade');
+            $table->foreignId('specialization_id')->constrained()->onDelete('cascade');
+            $table->timestamps();
+        });
+    }
+
+    public function down(): void
+    {
+        Schema::dropIfExists('agency_specializations');
+    }
+};
+
+==================== 2025_11_20_061603_create_agency_social_accounts_table.php ====================
+<?php
+
+use Illuminate\Database\Migrations\Migration;
+use Illuminate\Database\Schema\Blueprint;
+use Illuminate\Support\Facades\Schema;
+
+return new class extends Migration
+{
+    public function up(): void
+    {
+        Schema::create('agency_social_accounts', function (Blueprint $table) {
+            $table->id();
+            $table->foreignId('agency_id')->constrained()->onDelete('cascade');
+            $table->foreignId('social_type_id')->constrained()->onDelete('cascade');
+            $table->string('url');
+            $table->integer('order_no')->default(0);
+            $table->timestamps();
+        });
+    }
+
+    public function down(): void
+    {
+        Schema::dropIfExists('agency_social_accounts');
+    }
+};
+
+==================== 2025_11_20_061635_create_agency_team_members_table.php ====================
+<?php
+
+use Illuminate\Database\Migrations\Migration;
+use Illuminate\Database\Schema\Blueprint;
+use Illuminate\Support\Facades\Schema;
+
+return new class extends Migration
+{
+    public function up(): void
+    {
+        Schema::create('agency_team_members', function (Blueprint $table) {
+            $table->id();
+            $table->foreignId('agency_id')->constrained()->onDelete('cascade');
+            $table->string('name');
+            $table->string('role')->nullable();
+            $table->string('avatar')->nullable();
+            $table->text('bio')->nullable();
+            $table->timestamps();
+        });
+    }
+
+    public function down(): void
+    {
+        Schema::dropIfExists('agency_team_members');
+    }
+};
+
+==================== 2025_11_20_061642_create_tour_packages_table.php ====================
+<?php
+
+use Illuminate\Database\Migrations\Migration;
+use Illuminate\Database\Schema\Blueprint;
+use Illuminate\Support\Facades\Schema;
+
+return new class extends Migration
+{
+    public function up(): void
+    {
+        Schema::create('tour_packages', function (Blueprint $table) {
+            $table->id();
+            $table->foreignId('agency_id')->constrained()->onDelete('cascade');
+            $table->string('title');
+            $table->text('description')->nullable();
+            $table->string('duration')->nullable();
+            $table->decimal('price', 10, 2)->nullable();
+            $table->integer('group_size')->nullable();
+            $table->string('difficulty_level')->nullable();
+            $table->text('includes')->nullable();
+            $table->text('excludes')->nullable();
+            $table->text('itinerary')->nullable();
+            $table->date('from_date')->nullable();
+            $table->date('to_date')->nullable();
+            $table->text('availability_dates')->nullable();
+            $table->enum('status', ['active', 'inactive'])->default('active');
+            $table->timestamps();
+        });
+    }
+
+    public function down(): void
+    {
+        Schema::dropIfExists('tour_packages');
+    }
+};
+
+==================== 2025_11_20_061650_create_bookings_table.php ====================
+<?php
+
+use Illuminate\Database\Migrations\Migration;
+use Illuminate\Database\Schema\Blueprint;
+use Illuminate\Support\Facades\Schema;
+
+return new class extends Migration
+{
+    public function up(): void
+    {
+        Schema::create('bookings', function (Blueprint $table) {
+            $table->id();
+            $table->foreignId('user_id')->constrained()->onDelete('cascade');
+            $table->string('bookable_type');
+            $table->unsignedBigInteger('bookable_id');
+            $table->date('tour_date');
+            $table->time('start_time')->nullable();
+            $table->string('duration')->nullable();
+            $table->integer('num_people')->default(1);
+            $table->string('service_type')->nullable();
+            $table->text('special_requests')->nullable();
+            $table->decimal('total_price', 10, 2);
+            $table->enum('status', ['pending', 'confirmed', 'cancelled', 'completed'])->default('pending');
+            $table->enum('payment_status', ['pending', 'paid', 'refunded'])->default('pending');
+            $table->timestamps();
+            
+            $table->index(['bookable_type', 'bookable_id']);
+        });
+    }
+
+    public function down(): void
+    {
+        Schema::dropIfExists('bookings');
+    }
+};
+
+==================== 2025_11_20_061658_create_reviews_table.php ====================
+<?php
+
+use Illuminate\Database\Migrations\Migration;
+use Illuminate\Database\Schema\Blueprint;
+use Illuminate\Support\Facades\Schema;
+
+return new class extends Migration
+{
+    public function up(): void
+    {
+        Schema::create('reviews', function (Blueprint $table) {
+            $table->id();
+            $table->foreignId('user_id')->constrained()->onDelete('cascade');
+            $table->string('reviewable_type');
+            $table->unsignedBigInteger('reviewable_id');
+            $table->foreignId('booking_id')->nullable()->constrained()->onDelete('set null');
+            $table->integer('rating');
+            $table->string('title')->nullable();
+            $table->text('review')->nullable();
+            $table->string('tour_type')->nullable();
+            $table->integer('helpful_count')->default(0);
+            $table->enum('status', ['pending', 'approved', 'rejected'])->default('pending');
+            $table->timestamps();
+            
+            $table->index(['reviewable_type', 'reviewable_id']);
+        });
+    }
+
+    public function down(): void
+    {
+        Schema::dropIfExists('reviews');
+    }
+};
+
+==================== 2025_11_20_061706_create_review_images_table.php ====================
+<?php
+
+use Illuminate\Database\Migrations\Migration;
+use Illuminate\Database\Schema\Blueprint;
+use Illuminate\Support\Facades\Schema;
+
+return new class extends Migration
+{
+    public function up(): void
+    {
+        Schema::create('review_images', function (Blueprint $table) {
+            $table->id();
+            $table->foreignId('review_id')->constrained()->onDelete('cascade');
+            $table->string('image_path');
+            $table->timestamps();
+        });
+    }
+
+    public function down(): void
+    {
+        Schema::dropIfExists('review_images');
+    }
+};
+
+==================== 2025_11_20_061711_create_favorites_table.php ====================
+<?php
+
+use Illuminate\Database\Migrations\Migration;
+use Illuminate\Database\Schema\Blueprint;
+use Illuminate\Support\Facades\Schema;
+
+return new class extends Migration
+{
+    public function up(): void
+    {
+        Schema::create('favorites', function (Blueprint $table) {
+            $table->id();
+            $table->foreignId('user_id')->constrained()->onDelete('cascade');
+            $table->string('favoritable_type');
+            $table->unsignedBigInteger('favoritable_id');
+            $table->timestamps();
+            
+            $table->index(['favoritable_type', 'favoritable_id']);
+            $table->unique(['user_id', 'favoritable_type', 'favoritable_id']);
+        });
+    }
+
+    public function down(): void
+    {
+        Schema::dropIfExists('favorites');
+    }
+};
+
+==================== 2025_11_20_061717_create_gallery_images_table.php ====================
+<?php
+
+use Illuminate\Database\Migrations\Migration;
+use Illuminate\Database\Schema\Blueprint;
+use Illuminate\Support\Facades\Schema;
+
+return new class extends Migration
+{
+    public function up(): void
+    {
+        Schema::create('gallery_images', function (Blueprint $table) {
+            $table->id();
+            $table->string('imageable_type');
+            $table->unsignedBigInteger('imageable_id');
+            $table->string('image_path');
+            $table->string('title')->nullable();
+            $table->integer('order')->default(0);
+            $table->timestamps();
+            
+            $table->index(['imageable_type', 'imageable_id']);
+        });
+    }
+
+    public function down(): void
+    {
+        Schema::dropIfExists('gallery_images');
+    }
+};
+
+==================== 2025_11_20_061721_create_itineraries_table.php ====================
+<?php
+
+use Illuminate\Database\Migrations\Migration;
+use Illuminate\Database\Schema\Blueprint;
+use Illuminate\Support\Facades\Schema;
+
+return new class extends Migration
+{
+    public function up(): void
+    {
+        Schema::create('itineraries', function (Blueprint $table) {
+            $table->id();
+            $table->foreignId('guide_id')->constrained()->onDelete('cascade');
+            $table->string('title');
+            $table->string('duration')->nullable();
+            $table->decimal('price', 10, 2)->nullable();
+            $table->integer('group_size')->nullable();
+            $table->string('recommended_for')->nullable();
+            $table->timestamps();
+        });
+    }
+
+    public function down(): void
+    {
+        Schema::dropIfExists('itineraries');
+    }
+};
+
+==================== 2025_11_20_061726_create_itinerary_stops_table.php ====================
+<?php
+
+use Illuminate\Database\Migrations\Migration;
+use Illuminate\Database\Schema\Blueprint;
+use Illuminate\Support\Facades\Schema;
+
+return new class extends Migration
+{
+    public function up(): void
+    {
+        Schema::create('itinerary_stops', function (Blueprint $table) {
+            $table->id();
+            $table->foreignId('itinerary_id')->constrained()->onDelete('cascade');
+            $table->string('stop_name');
+            $table->string('duration')->nullable();
+            $table->integer('order')->default(0);
+            $table->timestamps();
+        });
+    }
+
+    public function down(): void
+    {
+        Schema::dropIfExists('itinerary_stops');
+    }
+};
+
+==================== 2025_11_20_061731_create_itinerary_includes_table.php ====================
+<?php
+
+use Illuminate\Database\Migrations\Migration;
+use Illuminate\Database\Schema\Blueprint;
+use Illuminate\Support\Facades\Schema;
+
+return new class extends Migration
+{
+    public function up(): void
+    {
+        Schema::create('itinerary_includes', function (Blueprint $table) {
+            $table->id();
+            $table->foreignId('itinerary_id')->constrained()->onDelete('cascade');
+            $table->string('item');
+            $table->timestamps();
+        });
+    }
+
+    public function down(): void
+    {
+        Schema::dropIfExists('itinerary_includes');
+    }
+};
+
+==================== 2025_11_20_061736_create_availabilities_table.php ====================
+<?php
+
+use Illuminate\Database\Migrations\Migration;
+use Illuminate\Database\Schema\Blueprint;
+use Illuminate\Support\Facades\Schema;
+
+return new class extends Migration
+{
+    public function up(): void
+    {
+        Schema::create('availability', function (Blueprint $table) {
+            $table->id();
+            $table->string('available_type');
+            $table->unsignedBigInteger('available_id');
+            $table->date('date');
+            $table->enum('status', ['available', 'limited', 'booked', 'unavailable'])->default('available');
+            $table->integer('slots_total')->default(0);
+            $table->integer('slots_booked')->default(0);
+            $table->timestamps();
+            
+            $table->index(['available_type', 'available_id']);
+        });
+    }
+
+    public function down(): void
+    {
+        Schema::dropIfExists('availability');
+    }
+};
+
+==================== 2025_11_20_061742_create_messages_table.php ====================
+<?php
+
+use Illuminate\Database\Migrations\Migration;
+use Illuminate\Database\Schema\Blueprint;
+use Illuminate\Support\Facades\Schema;
+
+return new class extends Migration
+{
+    public function up(): void
+    {
+        Schema::create('messages', function (Blueprint $table) {
+            $table->id();
+            $table->foreignId('sender_id')->constrained('users')->onDelete('cascade');
+            $table->foreignId('receiver_id')->constrained('users')->onDelete('cascade');
+            $table->foreignId('booking_id')->nullable()->constrained()->onDelete('set null');
+            $table->text('message');
+            $table->timestamp('read_at')->nullable();
+            $table->timestamps();
+        });
+    }
+
+    public function down(): void
+    {
+        Schema::dropIfExists('messages');
+    }
+};
+
+==================== 2025_11_20_061747_create_notifications_table.php ====================
+<?php
+
+use Illuminate\Database\Migrations\Migration;
+use Illuminate\Database\Schema\Blueprint;
+use Illuminate\Support\Facades\Schema;
+
+return new class extends Migration
+{
+    public function up(): void
+    {
+        Schema::create('notifications', function (Blueprint $table) {
+            $table->id();
+            $table->foreignId('user_id')->constrained()->onDelete('cascade');
+            $table->string('type');
+            $table->text('data')->nullable();
+            $table->timestamp('read_at')->nullable();
+            $table->timestamps();
+        });
+    }
+
+    public function down(): void
+    {
+        Schema::dropIfExists('notifications');
+    }
+};
+
+==================== 2025_11_20_061752_create_destinations_table.php ====================
+<?php
+
+use Illuminate\Database\Migrations\Migration;
+use Illuminate\Database\Schema\Blueprint;
+use Illuminate\Support\Facades\Schema;
+
+return new class extends Migration
+{
+    public function up(): void
+    {
+        Schema::create('destinations', function (Blueprint $table) {
+            $table->id();
+            $table->string('name');
+            $table->string('slug')->unique();
+            $table->string('tagline')->nullable();
+            $table->text('description')->nullable();
+            $table->string('image')->nullable();
+            $table->integer('guides_count')->default(0);
+            $table->integer('tours_count')->default(0);
+            $table->boolean('featured')->default(false);
+            $table->integer('order')->default(0);
+            $table->timestamps();
+        });
+    }
+
+    public function down(): void
+    {
+        Schema::dropIfExists('destinations');
+    }
+};
+
+==================== 2025_11_20_061800_create_destination_highlights_table.php ====================
+<?php
+
+use Illuminate\Database\Migrations\Migration;
+use Illuminate\Database\Schema\Blueprint;
+use Illuminate\Support\Facades\Schema;
+
+return new class extends Migration
+{
+    public function up(): void
+    {
+        Schema::create('destination_highlights', function (Blueprint $table) {
+            $table->id();
+            $table->foreignId('destination_id')->constrained()->onDelete('cascade');
+            $table->string('highlight');
+            $table->timestamps();
+        });
+    }
+
+    public function down(): void
+    {
+        Schema::dropIfExists('destination_highlights');
+    }
+};
+
+==================== 2025_11_20_061805_create_newsletter_subscribers_table.php ====================
+<?php
+
+use Illuminate\Database\Migrations\Migration;
+use Illuminate\Database\Schema\Blueprint;
+use Illuminate\Support\Facades\Schema;
+
+return new class extends Migration
+{
+    public function up(): void
+    {
+        Schema::create('newsletter_subscribers', function (Blueprint $table) {
+            $table->id();
+            $table->string('email')->unique();
+            $table->enum('status', ['active', 'unsubscribed'])->default('active');
+            $table->timestamp('subscribed_at')->nullable();
+            $table->timestamp('unsubscribed_at')->nullable();
+            $table->timestamps();
+        });
+    }
+
+    public function down(): void
+    {
+        Schema::dropIfExists('newsletter_subscribers');
+    }
+};
+
+==================== 2025_11_20_061809_create_contact_messages_table.php ====================
+<?php
+
+use Illuminate\Database\Migrations\Migration;
+use Illuminate\Database\Schema\Blueprint;
+use Illuminate\Support\Facades\Schema;
+
+return new class extends Migration
+{
+    public function up(): void
+    {
+        Schema::create('contact_messages', function (Blueprint $table) {
+            $table->id();
+            $table->string('first_name');
+            $table->string('last_name');
+            $table->string('email');
+            $table->string('phone')->nullable();
+            $table->string('subject');
+            $table->text('message');
+            $table->enum('status', ['new', 'in_progress', 'resolved'])->default('new');
+            $table->timestamps();
+        });
+    }
+
+    public function down(): void
+    {
+        Schema::dropIfExists('contact_messages');
+    }
+};
+
+==================== 2025_11_20_061814_create_subscription_plans_table.php ====================
+<?php
+
+use Illuminate\Database\Migrations\Migration;
+use Illuminate\Database\Schema\Blueprint;
+use Illuminate\Support\Facades\Schema;
+
+return new class extends Migration
+{
+    public function up(): void
+    {
+        Schema::create('subscription_plans', function (Blueprint $table) {
+            $table->id();
+            $table->string('name');
+            $table->string('slug')->unique();
+            $table->enum('type', ['contact_views', 'weekly', 'monthly', 'yearly']);
+            $table->decimal('price', 10, 2);
+            $table->string('currency')->default('USD');
+            $table->integer('views_limit')->nullable();
+            $table->integer('duration_days')->nullable();
+            $table->text('features')->nullable();
+            $table->boolean('is_active')->default(true);
+            $table->integer('order')->default(0);
+            $table->timestamps();
+        });
+    }
+
+    public function down(): void
+    {
+        Schema::dropIfExists('subscription_plans');
+    }
+};
+
+==================== 2025_11_20_061819_create_user_subscriptions_table.php ====================
+<?php
+
+use Illuminate\Database\Migrations\Migration;
+use Illuminate\Database\Schema\Blueprint;
+use Illuminate\Support\Facades\Schema;
+
+return new class extends Migration
+{
+    public function up(): void
+    {
+        Schema::create('user_subscriptions', function (Blueprint $table) {
+            $table->id();
+            $table->foreignId('user_id')->constrained()->onDelete('cascade');
+            $table->foreignId('subscription_plan_id')->constrained()->onDelete('cascade');
+            $table->timestamp('starts_at')->nullable();
+            $table->timestamp('expires_at')->nullable();
+            $table->integer('views_remaining')->default(0);
+            $table->integer('views_used')->default(0);
+            $table->enum('status', ['active', 'expired', 'cancelled'])->default('active');
+            $table->unsignedBigInteger('payment_id')->nullable();
+            $table->timestamps();
+        });
+    }
+
+    public function down(): void
+    {
+        Schema::dropIfExists('user_subscriptions');
+    }
+};
+
+==================== 2025_11_20_061824_create_contact_views_table.php ====================
+<?php
+
+use Illuminate\Database\Migrations\Migration;
+use Illuminate\Database\Schema\Blueprint;
+use Illuminate\Support\Facades\Schema;
+
+return new class extends Migration
+{
+    public function up(): void
+    {
+        Schema::create('contact_views', function (Blueprint $table) {
+            $table->id();
+            $table->foreignId('user_id')->constrained()->onDelete('cascade');
+            $table->foreignId('user_subscription_id')->constrained()->onDelete('cascade');
+            $table->string('viewable_type');
+            $table->unsignedBigInteger('viewable_id');
+            $table->timestamp('viewed_at');
+            $table->timestamps();
+            
+            $table->index(['viewable_type', 'viewable_id']);
+        });
+    }
+
+    public function down(): void
+    {
+        Schema::dropIfExists('contact_views');
+    }
+};
+
+==================== 2025_11_20_061829_create_boost_plans_table.php ====================
+<?php
+
+use Illuminate\Database\Migrations\Migration;
+use Illuminate\Database\Schema\Blueprint;
+use Illuminate\Support\Facades\Schema;
+
+return new class extends Migration
+{
+    public function up(): void
+    {
+        Schema::create('boost_plans', function (Blueprint $table) {
+            $table->id();
+            $table->string('name');
+            $table->string('slug')->unique();
+            $table->enum('type', ['vip', 'featured', 'sponsor', 'top_search']);
+            $table->decimal('price', 10, 2);
+            $table->string('currency')->default('USD');
+            $table->integer('duration_days');
+            $table->integer('position_priority')->default(0);
+            $table->text('features')->nullable();
+            $table->boolean('is_active')->default(true);
+            $table->integer('order')->default(0);
+            $table->timestamps();
+        });
+    }
+
+    public function down(): void
+    {
+        Schema::dropIfExists('boost_plans');
+    }
+};
+
+==================== 2025_11_20_062146_create_training_courses_table.php ====================
+<?php
+
+use Illuminate\Database\Migrations\Migration;
+use Illuminate\Database\Schema\Blueprint;
+use Illuminate\Support\Facades\Schema;
+
+return new class extends Migration
+{
+    public function up(): void
+    {
+        Schema::create('training_courses', function (Blueprint $table) {
+            $table->id();
+            $table->string('title');
+            $table->string('slug')->unique();
+            $table->text('description')->nullable();
+            $table->enum('category', ['guide_certification', 'first_aid', 'language', 'hospitality', 'safety', 'marketing']);
+            $table->enum('level', ['beginner', 'intermediate', 'advanced']);
+            $table->integer('duration_hours')->default(0);
+            $table->decimal('price', 10, 2);
+            $table->string('currency')->default('USD');
+            $table->string('instructor_name')->nullable();
+            $table->text('instructor_bio')->nullable();
+            $table->string('image')->nullable();
+            $table->string('video_url')->nullable();
+            $table->boolean('is_active')->default(true);
+            $table->boolean('is_certified')->default(false);
+            $table->string('certificate_name')->nullable();
+            $table->integer('views_count')->default(0);
+            $table->integer('enrollments_count')->default(0);
+            $table->decimal('rating', 3, 2)->default(0);
+            $table->timestamps();
+        });
+    }
+
+    public function down(): void
+    {
+        Schema::dropIfExists('training_courses');
+    }
+};
+
+==================== 2025_11_20_062151_create_course_modules_table.php ====================
+<?php
+
+use Illuminate\Database\Migrations\Migration;
+use Illuminate\Database\Schema\Blueprint;
+use Illuminate\Support\Facades\Schema;
+
+return new class extends Migration
+{
+    public function up(): void
+    {
+        Schema::create('course_modules', function (Blueprint $table) {
+            $table->id();
+            $table->foreignId('training_course_id')->constrained()->onDelete('cascade');
+            $table->string('title');
+            $table->text('description')->nullable();
+            $table->integer('order')->default(0);
+            $table->integer('duration_minutes')->default(0);
+            $table->timestamps();
+        });
+    }
+
+    public function down(): void
+    {
+        Schema::dropIfExists('course_modules');
+    }
+};
+
+==================== 2025_11_20_062156_create_course_lessons_table.php ====================
+<?php
+
+use Illuminate\Database\Migrations\Migration;
+use Illuminate\Database\Schema\Blueprint;
+use Illuminate\Support\Facades\Schema;
+
+return new class extends Migration
+{
+    public function up(): void
+    {
+        Schema::create('course_lessons', function (Blueprint $table) {
+            $table->id();
+            $table->foreignId('course_module_id')->constrained()->onDelete('cascade');
+            $table->string('title');
+            $table->text('description')->nullable();
+            $table->text('content')->nullable();
+            $table->string('video_url')->nullable();
+            $table->text('attachments')->nullable();
+            $table->integer('order')->default(0);
+            $table->integer('duration_minutes')->default(0);
+            $table->boolean('is_free')->default(false);
+            $table->timestamps();
+        });
+    }
+
+    public function down(): void
+    {
+        Schema::dropIfExists('course_lessons');
+    }
+};
+
+==================== 2025_11_20_062201_create_course_enrollments_table.php ====================
+<?php
+
+use Illuminate\Database\Migrations\Migration;
+use Illuminate\Database\Schema\Blueprint;
+use Illuminate\Support\Facades\Schema;
+
+return new class extends Migration
+{
+    public function up(): void
+    {
+        Schema::create('course_enrollments', function (Blueprint $table) {
+            $table->id();
+            $table->foreignId('user_id')->constrained()->onDelete('cascade');
+            $table->foreignId('training_course_id')->constrained()->onDelete('cascade');
+            $table->unsignedBigInteger('payment_id')->nullable();
+            $table->timestamp('enrolled_at')->nullable();
+            $table->timestamp('started_at')->nullable();
+            $table->timestamp('completed_at')->nullable();
+            $table->integer('progress_percentage')->default(0);
+            $table->enum('status', ['enrolled', 'in_progress', 'completed', 'cancelled'])->default('enrolled');
+            $table->boolean('certificate_issued')->default(false);
+            $table->string('certificate_number')->nullable();
+            $table->timestamp('certificate_issued_at')->nullable();
+            $table->timestamps();
+        });
+    }
+
+    public function down(): void
+    {
+        Schema::dropIfExists('course_enrollments');
+    }
+};
+
+==================== 2025_11_20_062206_create_lesson_progress_table.php ====================
+<?php
+
+use Illuminate\Database\Migrations\Migration;
+use Illuminate\Database\Schema\Blueprint;
+use Illuminate\Support\Facades\Schema;
+
+return new class extends Migration
+{
+    public function up(): void
+    {
+        Schema::create('lesson_progress', function (Blueprint $table) {
+            $table->id();
+            $table->foreignId('course_enrollment_id')->constrained()->onDelete('cascade');
+            $table->foreignId('course_lesson_id')->constrained()->onDelete('cascade');
+            $table->enum('status', ['not_started', 'in_progress', 'completed'])->default('not_started');
+            $table->timestamp('completed_at')->nullable();
+            $table->integer('time_spent_minutes')->default(0);
+            $table->timestamps();
+        });
+    }
+
+    public function down(): void
+    {
+        Schema::dropIfExists('lesson_progress');
+    }
+};
+
+==================== 2025_11_20_062210_create_course_certificates_table.php ====================
+<?php
+
+use Illuminate\Database\Migrations\Migration;
+use Illuminate\Database\Schema\Blueprint;
+use Illuminate\Support\Facades\Schema;
+
+return new class extends Migration
+{
+    public function up(): void
+    {
+        Schema::create('course_certificates', function (Blueprint $table) {
+            $table->id();
+            $table->foreignId('course_enrollment_id')->constrained()->onDelete('cascade');
+            $table->foreignId('user_id')->constrained()->onDelete('cascade');
+            $table->foreignId('training_course_id')->constrained()->onDelete('cascade');
+            $table->string('certificate_number')->unique();
+            $table->string('certificate_name');
+            $table->timestamp('issued_at')->nullable();
+            $table->timestamp('expires_at')->nullable();
+            $table->string('certificate_file')->nullable();
+            $table->string('verification_code')->unique();
+            $table->timestamps();
+        });
+    }
+
+    public function down(): void
+    {
+        Schema::dropIfExists('course_certificates');
+    }
+};
+
+==================== 2025_11_20_062214_create_course_reviews_table.php ====================
+<?php
+
+use Illuminate\Database\Migrations\Migration;
+use Illuminate\Database\Schema\Blueprint;
+use Illuminate\Support\Facades\Schema;
+
+return new class extends Migration
+{
+    public function up(): void
+    {
+        Schema::create('course_reviews', function (Blueprint $table) {
+            $table->id();
+            $table->foreignId('user_id')->constrained()->onDelete('cascade');
+            $table->foreignId('training_course_id')->constrained()->onDelete('cascade');
+            $table->foreignId('course_enrollment_id')->constrained()->onDelete('cascade');
+            $table->integer('rating');
+            $table->text('review')->nullable();
+            $table->integer('helpful_count')->default(0);
+            $table->enum('status', ['pending', 'approved', 'rejected'])->default('pending');
+            $table->timestamps();
+        });
+    }
+
+    public function down(): void
+    {
+        Schema::dropIfExists('course_reviews');
+    }
+};
+
+==================== 2025_11_20_062219_create_payments_table.php ====================
+<?php
+
+use Illuminate\Database\Migrations\Migration;
+use Illuminate\Database\Schema\Blueprint;
+use Illuminate\Support\Facades\Schema;
+
+return new class extends Migration
+{
+    public function up(): void
+    {
+        Schema::create('payments', function (Blueprint $table) {
+            $table->id();
+            $table->foreignId('user_id')->constrained()->onDelete('cascade');
+            $table->string('payable_type');
+            $table->unsignedBigInteger('payable_id');
+            $table->decimal('amount', 10, 2);
+            $table->string('currency')->default('USD');
+            $table->enum('payment_method', ['card', 'bank_transfer', 'paypal', 'stripe', 'others']);
+            $table->string('transaction_id')->nullable();
+            $table->string('payment_gateway')->nullable();
+            $table->enum('status', ['pending', 'completed', 'failed', 'refunded'])->default('pending');
+            $table->timestamp('paid_at')->nullable();
+            $table->timestamp('refunded_at')->nullable();
+            $table->decimal('refund_amount', 10, 2)->nullable();
+            $table->text('refund_reason')->nullable();
+            $table->text('metadata')->nullable();
+            $table->timestamps();
+            
+            $table->index(['payable_type', 'payable_id']);
+        });
+    }
+
+    public function down(): void
+    {
+        Schema::dropIfExists('payments');
+    }
+};
+
+==================== 2025_11_20_062224_create_payment_cards_table.php ====================
+<?php
+
+use Illuminate\Database\Migrations\Migration;
+use Illuminate\Database\Schema\Blueprint;
+use Illuminate\Support\Facades\Schema;
+
+return new class extends Migration
+{
+    public function up(): void
+    {
+        Schema::create('payment_cards', function (Blueprint $table) {
+            $table->id();
+            $table->foreignId('user_id')->constrained()->onDelete('cascade');
+            $table->string('card_brand');
+            $table->string('card_last_four');
+            $table->string('card_token');
+            $table->boolean('is_default')->default(false);
+            $table->timestamp('expires_at')->nullable();
+            $table->timestamps();
+        });
+    }
+
+    public function down(): void
+    {
+        Schema::dropIfExists('payment_cards');
+    }
+};
+
+==================== 2025_11_20_062228_create_invoices_table.php ====================
+<?php
+
+use Illuminate\Database\Migrations\Migration;
+use Illuminate\Database\Schema\Blueprint;
+use Illuminate\Support\Facades\Schema;
+
+return new class extends Migration
+{
+    public function up(): void
+    {
+        Schema::create('invoices', function (Blueprint $table) {
+            $table->id();
+            $table->foreignId('user_id')->constrained()->onDelete('cascade');
+            $table->foreignId('payment_id')->constrained()->onDelete('cascade');
+            $table->string('invoice_number')->unique();
+            $table->decimal('amount', 10, 2);
+            $table->string('currency')->default('USD');
+            $table->decimal('tax_amount', 10, 2)->default(0);
+            $table->decimal('total_amount', 10, 2);
+            $table->enum('status', ['draft', 'sent', 'paid', 'cancelled'])->default('draft');
+            $table->timestamp('issued_at')->nullable();
+            $table->timestamp('due_at')->nullable();
+            $table->timestamp('paid_at')->nullable();
+            $table->timestamps();
+        });
+    }
+
+    public function down(): void
+    {
+        Schema::dropIfExists('invoices');
+    }
+};
+
+==================== 2025_11_20_062230_create_profile_boosts_table.php ====================
+<?php
+
+use Illuminate\Database\Migrations\Migration;
+use Illuminate\Database\Schema\Blueprint;
+use Illuminate\Support\Facades\Schema;
+
+return new class extends Migration
+{
+    public function up(): void
+    {
+        Schema::create('profile_boosts', function (Blueprint $table) {
+            $table->id();
+            $table->string('boostable_type');
+            $table->unsignedBigInteger('boostable_id');
+
+            $table->foreignId('boost_plan_id')->constrained('boost_plans')->cascadeOnDelete();
+
+            $table->timestamp('starts_at')->nullable();
+            $table->timestamp('expires_at')->nullable();
+            $table->enum('status', ['active', 'expired', 'cancelled'])->default('active');
+
+            $table->foreignId('payment_id')->nullable()->constrained('payments')->nullOnDelete();
+
+            $table->integer('views_count')->default(0);
+            $table->integer('clicks_count')->default(0);
+            $table->timestamps();
+
+            $table->index(['boostable_type', 'boostable_id']);
+        });
+    }
+
+    public function down(): void
+    {
+        Schema::dropIfExists('profile_boosts');
+    }
+};
+
+
+==================== 2025_11_20_062234_create_subscription_features_table.php ====================
+<?php
+
+use Illuminate\Database\Migrations\Migration;
+use Illuminate\Database\Schema\Blueprint;
+use Illuminate\Support\Facades\Schema;
+
+return new class extends Migration
+{
+    public function up(): void
+    {
+        Schema::create('subscription_features', function (Blueprint $table) {
+            $table->id();
+            $table->foreignId('subscription_plan_id')->constrained()->onDelete('cascade');
+            $table->string('feature');
+            $table->timestamps();
+        });
+    }
+
+    public function down(): void
+    {
+        Schema::dropIfExists('subscription_features');
+    }
+};
+
+==================== 2025_11_20_062239_create_boost_features_table.php ====================
+<?php
+
+use Illuminate\Database\Migrations\Migration;
+use Illuminate\Database\Schema\Blueprint;
+use Illuminate\Support\Facades\Schema;
+
+return new class extends Migration
+{
+    public function up(): void
+    {
+        Schema::create('boost_features', function (Blueprint $table) {
+            $table->id();
+            $table->foreignId('boost_plan_id')->constrained()->onDelete('cascade');
+            $table->string('feature');
+            $table->timestamps();
+        });
+    }
+
+    public function down(): void
+    {
+        Schema::dropIfExists('boost_features');
+    }
+};
+
+==================== 2025_11_20_062244_create_user_achievements_table.php ====================
+<?php
+
+use Illuminate\Database\Migrations\Migration;
+use Illuminate\Database\Schema\Blueprint;
+use Illuminate\Support\Facades\Schema;
+
+return new class extends Migration
+{
+    public function up(): void
+    {
+        Schema::create('user_achievements', function (Blueprint $table) {
+            $table->id();
+            $table->foreignId('user_id')->constrained()->onDelete('cascade');
+            $table->foreignId('achievement_id')->constrained()->onDelete('cascade');
+            $table->timestamp('earned_at')->nullable();
+            $table->timestamps();
+        });
+    }
+
+    public function down(): void
+    {
+        Schema::dropIfExists('user_achievements');
+    }
+};
+
+==================== 2025_11_20_062248_create_referrals_table.php ====================
+<?php
+
+use Illuminate\Database\Migrations\Migration;
+use Illuminate\Database\Schema\Blueprint;
+use Illuminate\Support\Facades\Schema;
+
+return new class extends Migration
+{
+    public function up(): void
+    {
+        Schema::create('referrals', function (Blueprint $table) {
+            $table->id();
+            $table->foreignId('referrer_id')->constrained('users')->onDelete('cascade');
+            $table->foreignId('referred_id')->constrained('users')->onDelete('cascade');
+            $table->string('referral_code')->unique();
+            $table->enum('status', ['pending', 'completed', 'rewarded'])->default('pending');
+            $table->enum('reward_type', ['discount', 'free_views', 'free_boost'])->nullable();
+            $table->decimal('reward_value', 10, 2)->nullable();
+            $table->timestamp('completed_at')->nullable();
+            $table->timestamp('rewarded_at')->nullable();
+            $table->timestamps();
+        });
+    }
+
+    public function down(): void
+    {
+        Schema::dropIfExists('referrals');
+    }
+};
+
+==================== 2025_11_20_062252_create_coupons_table.php ====================
+<?php
+
+use Illuminate\Database\Migrations\Migration;
+use Illuminate\Database\Schema\Blueprint;
+use Illuminate\Support\Facades\Schema;
+
+return new class extends Migration
+{
+    public function up(): void
+    {
+        Schema::create('coupons', function (Blueprint $table) {
+            $table->id();
+            $table->string('code')->unique();
+            $table->enum('type', ['percentage', 'fixed_amount', 'free_views']);
+            $table->decimal('value', 10, 2);
+            $table->enum('applicable_to', ['all', 'subscriptions', 'boosts', 'courses']);
+            $table->decimal('minimum_purchase', 10, 2)->nullable();
+            $table->integer('usage_limit')->nullable();
+            $table->integer('used_count')->default(0);
+            $table->timestamp('starts_at')->nullable();
+            $table->timestamp('expires_at')->nullable();
+            $table->boolean('is_active')->default(true);
+            $table->timestamps();
+        });
+    }
+
+    public function down(): void
+    {
+        Schema::dropIfExists('coupons');
+    }
+};
+
+==================== 2025_11_20_062256_create_coupon_usages_table.php ====================
+<?php
+
+use Illuminate\Database\Migrations\Migration;
+use Illuminate\Database\Schema\Blueprint;
+use Illuminate\Support\Facades\Schema;
+
+return new class extends Migration
+{
+    public function up(): void
+    {
+        Schema::create('coupon_usages', function (Blueprint $table) {
+            $table->id();
+            $table->foreignId('coupon_id')->constrained()->onDelete('cascade');
+            $table->foreignId('user_id')->constrained()->onDelete('cascade');
+            $table->foreignId('payment_id')->constrained()->onDelete('cascade');
+            $table->decimal('discount_amount', 10, 2);
+            $table->timestamp('used_at')->nullable();
+            $table->timestamps();
+        });
+    }
+
+    public function down(): void
+    {
+        Schema::dropIfExists('coupon_usages');
+    }
+};
+
+==================== 2025_11_20_063826_create_activity_logs_table.php ====================
+<?php
+
+use Illuminate\Database\Migrations\Migration;
+use Illuminate\Database\Schema\Blueprint;
+use Illuminate\Support\Facades\Schema;
+
+return new class extends Migration
+{
+    public function up(): void
+    {
+        Schema::create('activity_logs', function (Blueprint $table) {
+            $table->id();
+            $table->foreignId('user_id')->nullable()->constrained()->onDelete('set null');
+            $table->enum('action', ['profile_view', 'contact_view', 'booking_created', 'subscription_purchased', 'course_enrolled']);
+            $table->string('loggable_type')->nullable();
+            $table->unsignedBigInteger('loggable_id')->nullable();
+            $table->string('ip_address')->nullable();
+            $table->text('user_agent')->nullable();
+            $table->text('metadata')->nullable();
+            $table->timestamps();
+            
+            $table->index(['loggable_type', 'loggable_id']);
+        });
+    }
+
+    public function down(): void
+    {
+        Schema::dropIfExists('activity_logs');
+    }
+};
+
+==================== 2025_11_23_064355_create_login_history_table.php ====================
+<?php
+
+use Illuminate\Database\Migrations\Migration;
+use Illuminate\Database\Schema\Blueprint;
+use Illuminate\Support\Facades\Schema;
+
+return new class extends Migration
+{
+    /**
+     * Run the migrations.
+     */
+    public function up(): void
+    {
+        Schema::create('login_history', function (Blueprint $table) {
+            $table->id();
+
+            // Who logged in / tried to log in
+            $table->foreignId('user_id')
+                ->constrained('users')   // references id on users
+                ->onDelete('cascade');
+
+            // Request info
+            $table->string('ip_address', 45)->nullable(); // IPv4/IPv6
+            $table->text('user_agent')->nullable();
+
+            // Parsed device info (optional, can be filled by code)
+            $table->string('device')->nullable();
+            $table->string('browser')->nullable();
+            $table->string('os')->nullable();
+
+            // Geolocation, e.g. "Tashkent, Uzbekistan"
+            $table->string('location')->nullable();
+
+            // Status
+            $table->boolean('success')->default(true);
+            $table->string('failure_reason')->nullable(); // e.g. "invalid_password"
+
+            // When it happened
+            $table->timestamp('logged_in_at')->useCurrent();
+
+            // Standard created_at / updated_at
+            $table->timestamps();
+
+            // Helpful indexes
+            $table->index(['user_id', 'success']);
+            $table->index(['ip_address']);
+            $table->index(['logged_in_at']);
+        });
+    }
+
+    /**
+     * Reverse the migrations.
+     */
+    public function down(): void
+    {
+        Schema::dropIfExists('login_history');
+    }
+};
+
+
+==================== 2026_01_04_091828_create_permission_tables.php ====================
+<?php
+
+use Illuminate\Database\Migrations\Migration;
+use Illuminate\Database\Schema\Blueprint;
+use Illuminate\Support\Facades\Schema;
+
+return new class extends Migration
+{
+    /**
+     * Run the migrations.
+     */
+    public function up(): void
+    {
+        $teams = config('permission.teams');
+        $tableNames = config('permission.table_names');
+        $columnNames = config('permission.column_names');
+        $pivotRole = $columnNames['role_pivot_key'] ?? 'role_id';
+        $pivotPermission = $columnNames['permission_pivot_key'] ?? 'permission_id';
+
+        throw_if(empty($tableNames), Exception::class, 'Error: config/permission.php not loaded. Run [php artisan config:clear] and try again.');
+        throw_if($teams && empty($columnNames['team_foreign_key'] ?? null), Exception::class, 'Error: team_foreign_key on config/permission.php not loaded. Run [php artisan config:clear] and try again.');
+
+        Schema::create($tableNames['permissions'], static function (Blueprint $table) {
+            // $table->engine('InnoDB');
+            $table->bigIncrements('id'); // permission id
+            $table->string('name');       // For MyISAM use string('name', 225); // (or 166 for InnoDB with Redundant/Compact row format)
+            $table->string('guard_name'); // For MyISAM use string('guard_name', 25);
+            $table->timestamps();
+
+            $table->unique(['name', 'guard_name']);
+        });
+
+        Schema::create($tableNames['roles'], static function (Blueprint $table) use ($teams, $columnNames) {
+            // $table->engine('InnoDB');
+            $table->bigIncrements('id'); // role id
+            if ($teams || config('permission.testing')) { // permission.testing is a fix for sqlite testing
+                $table->unsignedBigInteger($columnNames['team_foreign_key'])->nullable();
+                $table->index($columnNames['team_foreign_key'], 'roles_team_foreign_key_index');
+            }
+            $table->string('name');       // For MyISAM use string('name', 225); // (or 166 for InnoDB with Redundant/Compact row format)
+            $table->string('guard_name'); // For MyISAM use string('guard_name', 25);
+            $table->timestamps();
+            if ($teams || config('permission.testing')) {
+                $table->unique([$columnNames['team_foreign_key'], 'name', 'guard_name']);
+            } else {
+                $table->unique(['name', 'guard_name']);
+            }
+        });
+
+        Schema::create($tableNames['model_has_permissions'], static function (Blueprint $table) use ($tableNames, $columnNames, $pivotPermission, $teams) {
+            $table->unsignedBigInteger($pivotPermission);
+
+            $table->string('model_type');
+            $table->unsignedBigInteger($columnNames['model_morph_key']);
+            $table->index([$columnNames['model_morph_key'], 'model_type'], 'model_has_permissions_model_id_model_type_index');
+
+            $table->foreign($pivotPermission)
+                ->references('id') // permission id
+                ->on($tableNames['permissions'])
+                ->onDelete('cascade');
+            if ($teams) {
+                $table->unsignedBigInteger($columnNames['team_foreign_key']);
+                $table->index($columnNames['team_foreign_key'], 'model_has_permissions_team_foreign_key_index');
+
+                $table->primary([$columnNames['team_foreign_key'], $pivotPermission, $columnNames['model_morph_key'], 'model_type'],
+                    'model_has_permissions_permission_model_type_primary');
+            } else {
+                $table->primary([$pivotPermission, $columnNames['model_morph_key'], 'model_type'],
+                    'model_has_permissions_permission_model_type_primary');
+            }
+
+        });
+
+        Schema::create($tableNames['model_has_roles'], static function (Blueprint $table) use ($tableNames, $columnNames, $pivotRole, $teams) {
+            $table->unsignedBigInteger($pivotRole);
+
+            $table->string('model_type');
+            $table->unsignedBigInteger($columnNames['model_morph_key']);
+            $table->index([$columnNames['model_morph_key'], 'model_type'], 'model_has_roles_model_id_model_type_index');
+
+            $table->foreign($pivotRole)
+                ->references('id') // role id
+                ->on($tableNames['roles'])
+                ->onDelete('cascade');
+            if ($teams) {
+                $table->unsignedBigInteger($columnNames['team_foreign_key']);
+                $table->index($columnNames['team_foreign_key'], 'model_has_roles_team_foreign_key_index');
+
+                $table->primary([$columnNames['team_foreign_key'], $pivotRole, $columnNames['model_morph_key'], 'model_type'],
+                    'model_has_roles_role_model_type_primary');
+            } else {
+                $table->primary([$pivotRole, $columnNames['model_morph_key'], 'model_type'],
+                    'model_has_roles_role_model_type_primary');
+            }
+        });
+
+        Schema::create($tableNames['role_has_permissions'], static function (Blueprint $table) use ($tableNames, $pivotRole, $pivotPermission) {
+            $table->unsignedBigInteger($pivotPermission);
+            $table->unsignedBigInteger($pivotRole);
+
+            $table->foreign($pivotPermission)
+                ->references('id') // permission id
+                ->on($tableNames['permissions'])
+                ->onDelete('cascade');
+
+            $table->foreign($pivotRole)
+                ->references('id') // role id
+                ->on($tableNames['roles'])
+                ->onDelete('cascade');
+
+            $table->primary([$pivotPermission, $pivotRole], 'role_has_permissions_permission_id_role_id_primary');
+        });
+
+        app('cache')
+            ->store(config('permission.cache.store') != 'default' ? config('permission.cache.store') : null)
+            ->forget(config('permission.cache.key'));
+    }
+
+    /**
+     * Reverse the migrations.
+     */
+    public function down(): void
+    {
+        $tableNames = config('permission.table_names');
+
+        throw_if(empty($tableNames), Exception::class, 'Error: config/permission.php not found and defaults could not be merged. Please publish the package configuration before proceeding, or drop the tables manually.');
+
+        Schema::drop($tableNames['role_has_permissions']);
+        Schema::drop($tableNames['model_has_roles']);
+        Schema::drop($tableNames['model_has_permissions']);
+        Schema::drop($tableNames['roles']);
+        Schema::drop($tableNames['permissions']);
+    }
+};
+
+
+==================== 2026_01_05_110223_remove_role_from_users_table.php ====================
+<?php
+
+use Illuminate\Database\Migrations\Migration;
+use Illuminate\Database\Schema\Blueprint;
+use Illuminate\Support\Facades\Schema;
+
+return new class extends Migration
+{
+    public function up(): void
+    {
+        Schema::table('users', function (Blueprint $table) {
+            $table->dropColumn('role');
+        });
+    }
+
+    public function down(): void
+    {
+        Schema::table('users', function (Blueprint $table) {
+            $table->enum('role', ['admin', 'tourist', 'guide', 'agency'])->default('tourist')->after('avatar');
+        });
+    }
+};
+
+
+==================== 2026_01_08_040541_update_destinations_add_agencies_count_featured_and_nullable_tours_count.php ====================
+<?php
+
+use Illuminate\Database\Migrations\Migration;
+use Illuminate\Database\Schema\Blueprint;
+use Illuminate\Support\Facades\Schema;
+
+return new class extends Migration {
+    public function up(): void
+    {
+        Schema::table('destinations', function (Blueprint $table) {
+            // ✅ make tours_count nullable (it is currently NOT NULL DEFAULT 0)
+            $table->integer('tours_count')->nullable()->default(null)->change();
+
+            // ✅ add agencies_count (same style as guides_count)
+            if (!Schema::hasColumn('destinations', 'agencies_count')) {
+                $table->integer('agencies_count')->notNullable()->default(0)->after('guides_count');
+            }
+
+            // ✅ add featured flag (if not exists)
+            if (!Schema::hasColumn('destinations', 'featured')) {
+                $table->boolean('featured')->default(false)->after('tours_count');
+            }
+        });
+    }
+
+    public function down(): void
+    {
+        Schema::table('destinations', function (Blueprint $table) {
+            // revert featured + agencies_count
+            if (Schema::hasColumn('destinations', 'featured')) {
+                $table->dropColumn('featured');
+            }
+            if (Schema::hasColumn('destinations', 'agencies_count')) {
+                $table->dropColumn('agencies_count');
+            }
+
+            // revert tours_count back to NOT NULL DEFAULT 0
+            $table->integer('tours_count')->notNullable()->default(0)->change();
+        });
+    }
+};
+
+
+==================== 2026_01_08_054917_create_blog_categories_table.php ====================
+<?php
+
+use Illuminate\Database\Migrations\Migration;
+use Illuminate\Database\Schema\Blueprint;
+use Illuminate\Support\Facades\Schema;
+
+return new class extends Migration
+{
+    /**
+     * Run the migrations.
+     */
+    public function up(): void
+    {
+        Schema::create('blog_categories', function (Blueprint $table) {
+            $table->id();
+            $table->string('name');
+            $table->string('slug')->unique();
+            $table->string('color')->default('#87CEEB'); // Default skyblue
+            $table->text('description')->nullable();
+            $table->string('icon')->nullable();
+            $table->boolean('active')->default(true);
+            $table->integer('order')->default(0);
+            $table->timestamps();
+        });
+    }
+
+    /**
+     * Reverse the migrations.
+     */
+    public function down(): void
+    {
+        Schema::dropIfExists('blog_categories');
+    }
+};
+
+
+==================== 2026_01_08_054918_create_blog_posts_table.php ====================
+<?php
+
+use Illuminate\Database\Migrations\Migration;
+use Illuminate\Database\Schema\Blueprint;
+use Illuminate\Support\Facades\Schema;
+
+return new class extends Migration
+{
+    /**
+     * Run the migrations.
+     */
+    public function up(): void
+    {
+        Schema::create('blog_posts', function (Blueprint $table) {
+            $table->id();
+            $table->foreignId('user_id')->constrained()->onDelete('cascade');
+            $table->foreignId('category_id')->nullable()->constrained('blog_categories')->onDelete('set null');
+            $table->string('title');
+            $table->string('slug')->unique();
+            $table->text('excerpt');
+            $table->longText('content');
+            $table->string('cover_image')->nullable();
+            $table->boolean('featured')->default(false);
+
+            // Status & Approval
+            $table->enum('status', ['draft', 'pending', 'approved', 'rejected'])->default('draft');
+            $table->foreignId('approved_by')->nullable()->constrained('users')->onDelete('set null');
+            $table->timestamp('approved_at')->nullable();
+            $table->timestamp('published_at')->nullable();
+            $table->text('rejection_reason')->nullable();
+
+            // Engagement metrics
+            $table->integer('views_count')->default(0);
+            $table->integer('likes_count')->default(0);
+            $table->integer('comments_count')->default(0);
+
+            // SEO
+            $table->string('meta_title')->nullable();
+            $table->text('meta_description')->nullable();
+            $table->text('meta_keywords')->nullable();
+
+            $table->timestamps();
+            $table->softDeletes();
+
+            // Indexes
+            $table->index('status');
+            $table->index('featured');
+            $table->index('published_at');
+        });
+    }
+
+    /**
+     * Reverse the migrations.
+     */
+    public function down(): void
+    {
+        Schema::dropIfExists('blog_posts');
+    }
+};
+
+
+==================== 2026_01_08_054918_create_blog_tags_table.php ====================
+<?php
+
+use Illuminate\Database\Migrations\Migration;
+use Illuminate\Database\Schema\Blueprint;
+use Illuminate\Support\Facades\Schema;
+
+return new class extends Migration
+{
+    /**
+     * Run the migrations.
+     */
+    public function up(): void
+    {
+        Schema::create('blog_tags', function (Blueprint $table) {
+            $table->id();
+            $table->string('name');
+            $table->string('slug')->unique();
+            $table->integer('posts_count')->default(0);
+            $table->timestamps();
+        });
+    }
+
+    /**
+     * Reverse the migrations.
+     */
+    public function down(): void
+    {
+        Schema::dropIfExists('blog_tags');
+    }
+};
+
+
+==================== 2026_01_08_054930_create_blog_post_tag_table.php ====================
+<?php
+
+use Illuminate\Database\Migrations\Migration;
+use Illuminate\Database\Schema\Blueprint;
+use Illuminate\Support\Facades\Schema;
+
+return new class extends Migration
+{
+    /**
+     * Run the migrations.
+     */
+    public function up(): void
+    {
+        Schema::create('blog_post_tag', function (Blueprint $table) {
+            $table->id();
+            $table->foreignId('blog_post_id')->constrained()->onDelete('cascade');
+            $table->foreignId('blog_tag_id')->constrained()->onDelete('cascade');
+            $table->timestamps();
+
+            // Prevent duplicate tag assignments
+            $table->unique(['blog_post_id', 'blog_tag_id']);
+        });
+    }
+
+    /**
+     * Reverse the migrations.
+     */
+    public function down(): void
+    {
+        Schema::dropIfExists('blog_post_tag');
+    }
+};
+
+
+==================== 2026_01_08_054935_create_blog_post_images_table.php ====================
+<?php
+
+use Illuminate\Database\Migrations\Migration;
+use Illuminate\Database\Schema\Blueprint;
+use Illuminate\Support\Facades\Schema;
+
+return new class extends Migration
+{
+    /**
+     * Run the migrations.
+     */
+    public function up(): void
+    {
+        Schema::create('blog_post_images', function (Blueprint $table) {
+            $table->id();
+            $table->foreignId('blog_post_id')->constrained()->onDelete('cascade');
+            $table->string('image_path');
+            $table->string('caption')->nullable();
+            $table->integer('order')->default(0);
+            $table->timestamps();
+
+            $table->index('order');
+        });
+    }
+
+    /**
+     * Reverse the migrations.
+     */
+    public function down(): void
+    {
+        Schema::dropIfExists('blog_post_images');
+    }
+};
+
+
+==================== 2026_01_08_054990_create_blog_comments_table.php ====================
+<?php
+
+use Illuminate\Database\Migrations\Migration;
+use Illuminate\Database\Schema\Blueprint;
+use Illuminate\Support\Facades\Schema;
+
+return new class extends Migration
+{
+    /**
+     * Run the migrations.
+     */
+    public function up(): void
+    {
+        Schema::create('blog_comments', function (Blueprint $table) {
+            $table->id();
+            $table->foreignId('blog_post_id')->constrained()->onDelete('cascade');
+            $table->foreignId('user_id')->constrained()->onDelete('cascade');
+            $table->foreignId('parent_id')->nullable()->constrained('blog_comments')->onDelete('cascade'); // For replies
+            $table->text('content');
+            $table->enum('status', ['pending', 'approved', 'rejected'])->default('pending');
+            $table->foreignId('approved_by')->nullable()->constrained('users')->onDelete('set null');
+            $table->timestamp('approved_at')->nullable();
+            $table->integer('likes_count')->default(0);
+            $table->timestamps();
+            $table->softDeletes();
+
+            $table->index('status');
+            $table->index('parent_id');
+        });
+    }
+
+    /**
+     * Reverse the migrations.
+     */
+    public function down(): void
+    {
+        Schema::dropIfExists('blog_comments');
+    }
+};
+
+
+==================== 2026_01_08_061995_drop_destination_highlights_table.php ====================
+<?php
+
+use Illuminate\Database\Migrations\Migration;
+use Illuminate\Support\Facades\Schema;
+
+return new class extends Migration
+{
+    public function up(): void
+    {
+        Schema::dropIfExists('destination_highlights');
+    }
+
+    public function down(): void
+    {
+        Schema::create('destination_highlights', function ($table) {
+            $table->id();
+            $table->unsignedBigInteger('destination_id');
+            $table->string('highlight', 255);
+            $table->timestamps();
+        });
+    }
+};
+
+
+==================== 2026_01_08_061999_create_destination_highlights_table.php ====================
+<?php
+
+use Illuminate\Database\Migrations\Migration;
+use Illuminate\Database\Schema\Blueprint;
+use Illuminate\Support\Facades\Schema;
+
+return new class extends Migration
+{
+    /**
+     * Run the migrations.
+     */
+    public function up(): void
+    {
+        Schema::create('destination_highlights', function (Blueprint $table) {
+            $table->id();
+            $table->foreignId('destination_id')->constrained()->onDelete('cascade');
+            $table->string('title');
+            $table->text('description')->nullable();
+            $table->string('icon')->nullable();
+            $table->string('image')->nullable();
+            $table->integer('order')->default(0);
+            $table->timestamps();
+
+            $table->index('order');
+        });
+    }
+
+    /**
+     * Reverse the migrations.
+     */
+    public function down(): void
+    {
+        Schema::dropIfExists('destination_highlights');
+    }
+};
+
+
+==================== 2026_01_12_035642_create_blog_post_likes_table.php ====================
+<?php
+
+use Illuminate\Database\Migrations\Migration;
+use Illuminate\Database\Schema\Blueprint;
+use Illuminate\Support\Facades\Schema;
+
+return new class extends Migration
+{
+    /**
+     * Run the migrations.
+     */
+    public function up(): void
+    {
+        Schema::create('blog_post_likes', function (Blueprint $table) {
+            $table->id();
+            $table->foreignId('blog_post_id')->constrained('blog_posts')->onDelete('cascade');
+            $table->foreignId('user_id')->constrained('users')->onDelete('cascade');
+            $table->timestamps();
+
+            // Prevent duplicate likes
+            $table->unique(['blog_post_id', 'user_id']);
+            $table->index('blog_post_id');
+            $table->index('user_id');
+        });
+    }
+
+    /**
+     * Reverse the migrations.
+     */
+    public function down(): void
+    {
+        Schema::dropIfExists('blog_post_likes');
+    }
+};
+
+
+==================== 2026_01_12_035652_create_blog_comment_likes_table.php ====================
+<?php
+
+use Illuminate\Database\Migrations\Migration;
+use Illuminate\Database\Schema\Blueprint;
+use Illuminate\Support\Facades\Schema;
+
+return new class extends Migration
+{
+    /**
+     * Run the migrations.
+     */
+    public function up(): void
+    {
+        Schema::create('blog_comment_likes', function (Blueprint $table) {
+            $table->id();
+            $table->foreignId('blog_comment_id')->constrained('blog_comments')->onDelete('cascade');
+            $table->foreignId('user_id')->constrained('users')->onDelete('cascade');
+            $table->timestamps();
+
+            // Prevent duplicate likes
+            $table->unique(['blog_comment_id', 'user_id']);
+            $table->index('blog_comment_id');
+            $table->index('user_id');
+        });
+    }
+
+    /**
+     * Reverse the migrations.
+     */
+    public function down(): void
+    {
+        Schema::dropIfExists('blog_comment_likes');
+    }
+};
+
+
+==================== 2026_01_14_034449_create_testimonials_table.php ====================
+<?php
+
+use Illuminate\Database\Migrations\Migration;
+use Illuminate\Database\Schema\Blueprint;
+use Illuminate\Support\Facades\Schema;
+
+return new class extends Migration
+{
+    /**
+     * Run the migrations.
+     */
+    public function up(): void
+    {
+        Schema::create('testimonials', function (Blueprint $table) {
+            $table->id();
+            $table->string('name');
+            $table->string('designation');
+            $table->string('company')->nullable();
+            $table->string('photo')->nullable();
+            $table->text('text');
+            $table->integer('rating')->nullable()->comment('1-5 stars, optional');
+            $table->integer('order_no')->default(0)->comment('Lower numbers appear first');
+            $table->enum('status', ['active', 'inactive'])->default('active');
+            $table->timestamps();
+
+            $table->index('status');
+            $table->index('order_no');
+        });
+    }
+
+    /**
+     * Reverse the migrations.
+     */
+    public function down(): void
+    {
+        Schema::dropIfExists('testimonials');
+    }
+};
+
+
+==================== 2026_01_14_060404_hero_settings.php ====================
+<?php
+
+use Illuminate\Database\Migrations\Migration;
+use Illuminate\Database\Schema\Blueprint;
+use Illuminate\Support\Facades\Schema;
+
+return new class extends Migration
+{
+    public function up(): void
+    {
+        Schema::create('hero_settings', function (Blueprint $table) {
+            $table->id();
+            $table->string('title');
+            $table->text('subtitle');
+            $table->string('background_image')->nullable();
+
+            // ✅ TINYINT(1): 1 = active, 0 = inactive
+            $table->tinyInteger('is_active')->default(1)->comment('1=active,0=inactive');
+
+            $table->timestamps();
+        });
+    }
+
+    public function down(): void
+    {
+        Schema::dropIfExists('hero_settings');
+    }
+};
+
+
+==================== 2026_01_14_060438_service_types.php ====================
+<?php
+
+use Illuminate\Database\Migrations\Migration;
+use Illuminate\Database\Schema\Blueprint;
+use Illuminate\Support\Facades\Schema;
+
+return new class extends Migration
+{
+    /**
+     * Run the migrations.
+     */
+    public function up(): void
+    {
+        Schema::create('service_types', function (Blueprint $table) {
+            $table->id();
+            $table->string('name');
+            $table->string('slug')->unique();
+            $table->string('value'); // 'guides', 'agencies', etc.
+            $table->string('icon')->nullable(); // Font Awesome icon class
+            $table->string('color')->default('#87CEEB'); // Icon color
+            $table->string('bg_color')->default('#EBF8FF'); // Background color
+            $table->text('description')->nullable();
+            $table->integer('order_no')->default(0);
+            $table->tinyInteger('is_active')->default(1)->comment('1=active,0=inactive');
+            $table->timestamps();
+        });
+    }
+
+    /**
+     * Reverse the migrations.
+     */
+    public function down(): void
+    {
+        Schema::dropIfExists('service_types');
+    }
+};
+
+
+==================== 2026_01_14_060544_add_image_to_cities_coutries.php ====================
+<?php
+
+use Illuminate\Database\Migrations\Migration;
+use Illuminate\Database\Schema\Blueprint;
+use Illuminate\Support\Facades\Schema;
+
+return new class extends Migration
+{
+    /**
+     * Run the migrations.
+     */
+    public function up(): void
+    {
+        Schema::table('cities', function (Blueprint $table) {
+            $table->string('image')->nullable()->after('code');
+            $table->text('description')->nullable()->after('image');
+        });
+
+        Schema::table('countries', function (Blueprint $table) {
+            $table->string('image')->nullable()->after('flag');
+            $table->text('description')->nullable()->after('image');
+        });
+    }
+
+    /**
+     * Reverse the migrations.
+     */
+    public function down(): void
+    {
+        Schema::table('cities', function (Blueprint $table) {
+            $table->dropColumn(['image', 'description']);
+        });
+
+        Schema::table('countries', function (Blueprint $table) {
+            $table->dropColumn(['image', 'description']);
+        });
+    }
+};
+
+
+==================== 2026_01_17_133929_create_hero_alternatives_table.php ====================
+<?php
+
+use Illuminate\Database\Migrations\Migration;
+use Illuminate\Database\Schema\Blueprint;
+use Illuminate\Support\Facades\Schema;
+
+return new class extends Migration
+{
+    /**
+     * Run the migrations.
+     */
+    public function up(): void
+    {
+        Schema::create('hero_alternative_settings', function (Blueprint $table) {
+            $table->id();
+            $table->string('title');
+            $table->text('subtitle');
+            $table->string('badge_text')->nullable();
+            $table->integer('rotation_speed')->default(5000); // milliseconds
+            $table->boolean('is_active')->default(true);
+            $table->integer('sort_order')->default(0);
+            $table->timestamps();
+        });
+    }
+
+    /**
+     * Reverse the migrations.
+     */
+    public function down(): void
+    {
+        Schema::dropIfExists('hero_alternative_settings');
+    }
+};
+
+
+==================== 2026_01_17_133956_create_hero_alternative_features_table.php ====================
+<?php
+
+use Illuminate\Database\Migrations\Migration;
+use Illuminate\Database\Schema\Blueprint;
+use Illuminate\Support\Facades\Schema;
+
+return new class extends Migration
+{
+    /**
+     * Run the migrations.
+     */
+    public function up(): void
+    {
+        Schema::create('hero_alternatives_features', function (Blueprint $table) {
+            $table->id();
+            $table->foreignId('hero_alternative_setting_id')->constrained('hero_alternative_settings')->onDelete('cascade');
+            $table->string('title');
+            $table->string('subtitle');
+            $table->string('icon')->default('fa-star');
+            $table->string('color')->default('skyblue'); // skyblue, coral, green, purple
+            $table->integer('sort_order')->default(0);
+            $table->boolean('is_active')->default(true);
+            $table->timestamps();
+        });
+    }
+
+    /**
+     * Reverse the migrations.
+     */
+    public function down(): void
+    {
+        Schema::dropIfExists('hero_alternatives_features');
+    }
+};
+
+
+==================== 2026_01_17_133956_create_hero_alternative_images_table.php ====================
+<?php
+
+use Illuminate\Database\Migrations\Migration;
+use Illuminate\Database\Schema\Blueprint;
+use Illuminate\Support\Facades\Schema;
+
+return new class extends Migration
+{
+    /**
+     * Run the migrations.
+     */
+    public function up(): void
+    {
+        Schema::create('hero_alternatives_images', function (Blueprint $table) {
+            $table->id();
+            $table->foreignId('hero_alternative_setting_id')->constrained('hero_alternative_settings')->onDelete('cascade');
+            $table->string('image_path');
+            $table->integer('sort_order')->default(0);
+            $table->boolean('is_active')->default(true);
+            $table->timestamps();
+        });
+    }
+
+    /**
+     * Reverse the migrations.
+     */
+    public function down(): void
+    {
+        Schema::dropIfExists('hero_alternatives_images');
+    }
+};
+
+
+==================== 2026_01_17_133959_create_hero_alternative_trust_badges_table.php ====================
+<?php
+
+use Illuminate\Database\Migrations\Migration;
+use Illuminate\Database\Schema\Blueprint;
+use Illuminate\Support\Facades\Schema;
+
+return new class extends Migration
+{
+    /**
+     * Run the migrations.
+     */
+    public function up(): void
+    {
+        Schema::create('hero_alternatives_trust_badges', function (Blueprint $table) {
+            $table->id();
+            $table->foreignId('hero_al_setting_id')
+                ->constrained('hero_alternative_settings')
+                ->cascadeOnDelete();
+            $table->string('text');
+            $table->string('icon')->nullable()->default('fa-check-circle');
+            $table->integer('sort_order')->default(0);
+            $table->boolean('is_active')->default(true);
+            $table->timestamps();
+        });
+    }
+
+    /**
+     * Reverse the migrations.
+     */
+    public function down(): void
+    {
+        Schema::dropIfExists('hero_alternatives_trust_badges');
+    }
+};
+
+
+==================== 2026_01_18_025813_create_price_ranges_table.php ====================
+<?php
+
+use Illuminate\Database\Migrations\Migration;
+use Illuminate\Database\Schema\Blueprint;
+use Illuminate\Support\Facades\Schema;
+
+return new class extends Migration
+{
+    /**
+     * Run the migrations.
+     */
+    public function up(): void
+    {
+        Schema::create('price_ranges', function (Blueprint $table) {
+            $table->id();
+
+            $table->foreignId('country_id')
+                ->constrained('countries')
+                ->cascadeOnDelete();
+
+            // ✅ Decimal for money
+            $table->decimal('min_price', 12, 2);
+            $table->decimal('max_price', 12, 2)->nullable(); // null means "and above"
+
+            $table->string('label'); // e.g., "0 - 500,000 UZS"
+            $table->boolean('is_active')->default(true);
+            $table->unsignedInteger('sort_order')->default(0);
+
+            $table->timestamps();
+
+            // Index for faster queries
+            $table->index(['country_id', 'is_active']);
+        });
+    }
+
+    /**
+     * Reverse the migrations.
+     */
+    public function down(): void
+    {
+        Schema::dropIfExists('price_ranges');
+    }
+};
+
+
+==================== 2026_01_18_105147_create_cta_section_settings_table.php ====================
+<?php
+
+use Illuminate\Database\Migrations\Migration;
+use Illuminate\Database\Schema\Blueprint;
+use Illuminate\Support\Facades\Schema;
+
+return new class extends Migration
+{
+    /**
+     * Run the migrations.
+     */
+    public function up(): void
+    {
+        Schema::create('cta_section_settings', function (Blueprint $table) {
+            $table->id();
+            $table->string('title');
+            $table->text('subtitle');
+            $table->boolean('is_active')->default(true);
+            $table->integer('sort_order')->default(0);
+            $table->timestamps();
+        });
+    }
+
+    /**
+     * Reverse the migrations.
+     */
+    public function down(): void
+    {
+        Schema::dropIfExists('cta_section_settings');
+    }
+};
+
+
+==================== 2026_01_18_105148_create_cta_section_indicators_table.php ====================
+<?php
+
+use Illuminate\Database\Migrations\Migration;
+use Illuminate\Database\Schema\Blueprint;
+use Illuminate\Support\Facades\Schema;
+
+return new class extends Migration
+{
+    /**
+     * Run the migrations.
+     */
+    public function up(): void
+    {
+        Schema::create('cta_section_indicators', function (Blueprint $table) {
+            $table->id();
+            $table->string('icon'); // Font Awesome icon class (e.g., 'fa-shield-check')
+            $table->string('text'); // Display text (e.g., 'Verified Guides')
+            $table->boolean('is_active')->default(true);
+            $table->integer('sort_order')->default(0);
+            $table->timestamps();
+        });
+    }
+
+    /**
+     * Reverse the migrations.
+     */
+    public function down(): void
+    {
+        Schema::dropIfExists('cta_section_indicators');
+    }
+};
+
+
+==================== 2026_01_26_093753_add_phone_verification_and_profile_fields_to_users_table.php ====================
+<?php
+
+use Illuminate\Database\Migrations\Migration;
+use Illuminate\Database\Schema\Blueprint;
+use Illuminate\Support\Facades\Schema;
+
+return new class extends Migration
+{
+    /**
+     * Run the migrations.
+     */
+    public function up(): void
+    {
+        Schema::table('users', function (Blueprint $table) {
+            $table->string('firebase_uid')->nullable()->after('phone');
+
+            // Profile completion tracking
+            $table->enum('profile_completion_status', [
+                'incomplete',
+                'profile_filled',
+                'pending_approval',
+                'approved'
+            ])->default('incomplete')->after('status');
+
+            $table->string('cover_image')->nullable()->after('avatar');
+        });
+    }
+
+    /**
+     * Reverse the migrations.
+     */
+    public function down(): void
+    {
+        Schema::table('users', function (Blueprint $table) {
+            $table->dropColumn([
+                'phone_verified_at',
+                'firebase_uid',
+                'profile_completion_status',
+                'cover_image'
+            ]);
+        });
+    }
+};
+
+
+
+<?php
+
+use Illuminate\Database\Migrations\Migration;
+use Illuminate\Database\Schema\Blueprint;
+use Illuminate\Support\Facades\Schema;
+use Illuminate\Support\Facades\DB;
+
+return new class extends Migration
+{
+    /**
+     * Run the migrations.
+     */
+    public function up(): void
+    {
+        // Update guides table
+        Schema::table('guides', function (Blueprint $table) {
+            // Add bio field for guide description
+            $table->text('bio')->nullable()->after('description');
+        });
+
+        // Update guides status enum to include 'pending'
+        DB::statement("ALTER TABLE guides MODIFY COLUMN status ENUM('online', 'busy', 'offline', 'pending') NOT NULL DEFAULT 'pending'");
+
+        // Update agencies table
+        Schema::table('agencies', function (Blueprint $table) {
+            // Add team_size field
+            $table->integer('team_size')->default(1)->after('license_number');
+        });
+
+        // Update agencies status enum to include 'pending'
+        DB::statement("ALTER TABLE agencies MODIFY COLUMN status ENUM('online', 'busy', 'offline', 'pending') NOT NULL DEFAULT 'pending'");
+    }
+
+    /**
+     * Reverse the migrations.
+     */
+    public function down(): void
+    {
+        Schema::table('guides', function (Blueprint $table) {
+            $table->dropColumn('bio');
+        });
+
+        DB::statement("ALTER TABLE guides MODIFY COLUMN status ENUM('online', 'busy', 'offline') NOT NULL DEFAULT 'offline'");
+
+        Schema::table('agencies', function (Blueprint $table) {
+            $table->dropColumn('team_size');
+        });
+
+        DB::statement("ALTER TABLE agencies MODIFY COLUMN status ENUM('online', 'busy', 'offline') NOT NULL DEFAULT 'offline'");
+    }
+};
+
